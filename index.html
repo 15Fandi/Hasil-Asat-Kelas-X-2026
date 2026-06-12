@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasil Ujian ASAT</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .card-item { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    .card-item:hover { transform: translateY(-4px); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-in { animation: fadeUp 0.5s ease forwards; opacity: 0; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ <script src="/_sdk/telemetry_sdk.js"></script></head>
+ <body class="h-full">
+  <div id="app" class="w-full h-full overflow-auto bg-slate-900">
+   <div class="max-w-5xl mx-auto px-4 py-12">
+    <header class="text-center mb-12 animate-in">
+     <div class="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-4 py-1.5 mb-4"><i data-lucide="file-check" style="width:16px;height:16px;color:#10b981"></i> <span class="text-emerald-400 text-sm font-medium">Tahun Ajaran 2024/2025</span>
+     </div>
+     <h1 id="title" class="text-4xl md:text-5xl font-800 text-white mb-3">Hasil Ujian ASAT</h1>
+     <p id="subtitle" class="text-slate-400 text-lg">Daftar Mata Ujian &amp; Hasil Jawaban</p>
+    </header>
+    <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    </div>
+   </div>
+  </div>
+  <script>
+const subjects = [
+  { name: "Pendidikan Agama Islam dan Budi Pekerti", url: "https://docs.google.com/spreadsheets/d/1oX8lSzKBC7E_rVbkn650B16NXeLTnujWp2AaJnBgA3Y/edit?usp=sharing", icon: "book-open", color: "emerald" },
+  { name: "Pendidikan Pancasila", url: "https://docs.google.com/spreadsheets/d/1YwoJx9N8SNUEScXqXjpVbNNE5BKHJC8Kw9MzfkKMwj0/edit?usp=sharing", icon: "shield", color: "red" },
+  { name: "Bahasa Indonesia", url: "https://docs.google.com/spreadsheets/d/1HL121Gsh4c4ETcVrUowBPCegmh8vfMiLi7kjCqd0r3w/edit?usp=sharing", icon: "pen-tool", color: "blue" },
+  { name: "Sejarah", url: "https://docs.google.com/spreadsheets/d/1DlfYC8yYv26N7d26X9glisJtkM0jC2Ut5VcpbxXf6ig/edit?usp=sharing", icon: "landmark", color: "amber" },
+  { name: "Informatika", url: "https://docs.google.com/spreadsheets/d/1xO5zN3s2N_bmEV5j-ke9lLasBMVckCLcB197MdJ7DoA/edit?usp=sharing", icon: "cpu", color: "cyan" },
+  { name: "Projek IPAS", url: "https://docs.google.com/spreadsheets/d/1dOb7G-f3nrgzMtmBx8Ky-P12bBj6e-3an79nNIFZCAw/edit?usp=sharing", icon: "flask-conical", color: "purple" },
+  { name: "Matematika", url: "https://docs.google.com/spreadsheets/d/1xtRpJm2hXZvmf2ZlVq4x4DhYXwwLPnLmI_4Kga_chtw/edit?usp=sharing", icon: "calculator", color: "orange" },
+  { name: "Bahasa Inggris", url: "https://docs.google.com/spreadsheets/d/1Ty01NOSOATvPXCZwchfBEdwVemzchuu-rZOEqF_Lemk/edit?usp=sharing", icon: "globe", color: "sky" },
+  { name: "Produktif TEIN", url: "https://docs.google.com/spreadsheets/d/1zIrfWPommzsmFKIjUo8x5raig-vQfu6XNXG1WfnvRdk/edit?usp=sharing", icon: "zap", color: "yellow" },
+  { name: "Produktif TKJ", url: "https://docs.google.com/spreadsheets/d/159vFfSKs797vxjnG9u4ALa8thdgL7iQMO9c6gnalydw/edit?usp=sharing", icon: "network", color: "indigo" },
+  { name: "Produktif Farmasi", url: "https://docs.google.com/spreadsheets/d/1U6HiXyxMTfgdhWQALZ8n0e4xaK3PJRaqIUY8esIF0zk/edit?usp=sharing", icon: "pill", color: "pink" },
+  { name: "Koding dan Kecerdasan Artifisial", url: "https://docs.google.com/spreadsheets/d/1GWpzoVdSdBB5V_f-Lyy4O1dwnKcoFXt2bwAhRtzMXDg/edit?usp=sharing", icon: "brain", color: "violet" },
+  { name: "Bahasa Sunda", url: "https://docs.google.com/spreadsheets/d/1cSIgKKupEkBoNjDwxDSkFle0j_9rg-vMRF5F2uW3HuY/edit?usp=sharing", icon: "languages", color: "teal" }
+];
+
+const colorMap = {
+  emerald: { bg: "bg-emerald-500/10", border: "border-emerald-500/20", text: "text-emerald-400", icon: "#10b981" },
+  red: { bg: "bg-red-500/10", border: "border-red-500/20", text: "text-red-400", icon: "#ef4444" },
+  blue: { bg: "bg-blue-500/10", border: "border-blue-500/20", text: "text-blue-400", icon: "#3b82f6" },
+  amber: { bg: "bg-amber-500/10", border: "border-amber-500/20", text: "text-amber-400", icon: "#f59e0b" },
+  cyan: { bg: "bg-cyan-500/10", border: "border-cyan-500/20", text: "text-cyan-400", icon: "#06b6d4" },
+  purple: { bg: "bg-purple-500/10", border: "border-purple-500/20", text: "text-purple-400", icon: "#a855f7" },
+  orange: { bg: "bg-orange-500/10", border: "border-orange-500/20", text: "text-orange-400", icon: "#f97316" },
+  sky: { bg: "bg-sky-500/10", border: "border-sky-500/20", text: "text-sky-400", icon: "#0ea5e9" },
+  yellow: { bg: "bg-yellow-500/10", border: "border-yellow-500/20", text: "text-yellow-400", icon: "#eab308" },
+  indigo: { bg: "bg-indigo-500/10", border: "border-indigo-500/20", text: "text-indigo-400", icon: "#6366f1" },
+  pink: { bg: "bg-pink-500/10", border: "border-pink-500/20", text: "text-pink-400", icon: "#ec4899" },
+  violet: { bg: "bg-violet-500/10", border: "border-violet-500/20", text: "text-violet-400", icon: "#8b5cf6" },
+  teal: { bg: "bg-teal-500/10", border: "border-teal-500/20", text: "text-teal-400", icon: "#14b8a6" }
+};
+
+const grid = document.getElementById('grid');
+subjects.forEach((s, i) => {
+  const c = colorMap[s.color];
+  const card = document.createElement('a');
+  card.href = s.url;
+  card.target = "_blank";
+  card.rel = "noopener noreferrer";
+  card.className = `card-item animate-in block p-5 rounded-2xl border ${c.border} ${c.bg} backdrop-blur-sm hover:border-opacity-60`;
+  card.style.animationDelay = `${i * 60}ms`;
+  card.innerHTML = `
+    <div class="flex items-start gap-3">
+      <div class="shrink-0 w-10 h-10 rounded-xl ${c.bg} border ${c.border} flex items-center justify-center">
+        <i data-lucide="${s.icon}" style="width:20px;height:20px;color:${c.icon}"></i>
+      </div>
+      <div class="min-w-0">
+        <h3 class="text-white font-semibold text-sm leading-tight mb-2">${s.name}</h3>
+        <span class="${c.text} text-xs font-medium flex items-center gap-1">Lihat Hasil <i data-lucide="external-link" style="width:12px;height:12px"></i></span>
+      </div>
+    </div>
+  `;
+  grid.appendChild(card);
+});
+
+lucide.createIcons();
+
+// Element SDK
+const defaultConfig = {
+  page_title: "Hasil Ujian ASAT",
+  subtitle: "Daftar Mata Ujian & Hasil Jawaban",
+  background_color: "#0f172a",
+  text_color: "#ffffff",
+  accent_color: "#10b981",
+  font_family: "Plus Jakarta Sans",
+  font_size: 16
+};
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => {
+    document.getElementById('title').textContent = config.page_title || defaultConfig.page_title;
+    document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+    document.getElementById('app').style.backgroundColor = config.background_color || defaultConfig.background_color;
+    document.getElementById('title').style.color = config.text_color || defaultConfig.text_color;
+    const font = config.font_family || defaultConfig.font_family;
+    document.body.style.fontFamily = `${font}, sans-serif`;
+    const size = config.font_size || defaultConfig.font_size;
+    document.getElementById('title').style.fontSize = `${size * 2.5}px`;
+    document.getElementById('subtitle').style.fontSize = `${size * 1.1}px`;
+  },
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } }
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } }
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ["page_title", config.page_title || defaultConfig.page_title],
+    ["subtitle", config.subtitle || defaultConfig.subtitle]
+  ])
+});
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0949f2a9cb9fd78',t:'MTc4MTA1NTE0MQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
